@@ -42,37 +42,46 @@ add_custom_command(
 
 
 # smap, ministack, udpfs_ioman
+# NEUTRINO_IOP_DIR: build these from a Neutrino tree's iop/ (ps2-netplay wan-v2
+# fork: UDPRDMA v2 transport) instead of the copied-in v1 sources.
+set(NEUTRINO_IOP_DIR "" CACHE PATH "Neutrino iop/ directory for smap, ministack, udpfs")
+if(NEUTRINO_IOP_DIR)
+    set(UDPFS_IOP_DIR ${NEUTRINO_IOP_DIR})
+    message(STATUS "udpfs modules from ${NEUTRINO_IOP_DIR}")
+else()
+    set(UDPFS_IOP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs)
+endif()
 add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/smap.irx
-    COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/smap
+    COMMAND make -C ${UDPFS_IOP_DIR}/smap
     COMMAND ${CMAKE_COMMAND} -E rename
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/smap/irx/smap.irx
+        ${UDPFS_IOP_DIR}/smap/irx/smap.irx
         ${CMAKE_CURRENT_BINARY_DIR}/smap.irx
     WORKING_DIRECTORY
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/smap
+        ${UDPFS_IOP_DIR}/smap
     COMMENT "Building smap"
 )
 add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/ministack.irx
-    COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/ministack
+    COMMAND make -C ${UDPFS_IOP_DIR}/ministack
     COMMAND ${CMAKE_COMMAND} -E rename
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/ministack/irx/ministack.irx
+        ${UDPFS_IOP_DIR}/ministack/irx/ministack.irx
         ${CMAKE_CURRENT_BINARY_DIR}/ministack.irx
     WORKING_DIRECTORY
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/ministack
+        ${UDPFS_IOP_DIR}/ministack
     COMMENT "Building ministack"
 )
 add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/udpfs_ioman.irx
-    COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/udpfs UDPFS_IOMAN=1
+    COMMAND make -C ${UDPFS_IOP_DIR}/udpfs UDPFS_IOMAN=1
     COMMAND ${CMAKE_COMMAND} -E rename
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/udpfs/irx/udpfs_ioman.irx
+        ${UDPFS_IOP_DIR}/udpfs/irx/udpfs_ioman.irx
         ${CMAKE_CURRENT_BINARY_DIR}/udpfs_ioman.irx
     WORKING_DIRECTORY
-        ${CMAKE_CURRENT_SOURCE_DIR}/iop/udpfs/udpfs
+        ${UDPFS_IOP_DIR}/udpfs
     COMMENT "Building udpfs"
 )
 
