@@ -55,7 +55,7 @@ add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/smap.irx
     COMMAND make -C ${UDPFS_IOP_DIR}/smap
-    COMMAND ${CMAKE_COMMAND} -E rename
+    COMMAND ${CMAKE_COMMAND} -E copy
         ${UDPFS_IOP_DIR}/smap/irx/smap.irx
         ${CMAKE_CURRENT_BINARY_DIR}/smap.irx
     WORKING_DIRECTORY
@@ -66,7 +66,7 @@ add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/ministack.irx
     COMMAND make -C ${UDPFS_IOP_DIR}/ministack
-    COMMAND ${CMAKE_COMMAND} -E rename
+    COMMAND ${CMAKE_COMMAND} -E copy
         ${UDPFS_IOP_DIR}/ministack/irx/ministack.irx
         ${CMAKE_CURRENT_BINARY_DIR}/ministack.irx
     WORKING_DIRECTORY
@@ -77,7 +77,7 @@ add_custom_command(
     OUTPUT
         ${CMAKE_CURRENT_BINARY_DIR}/udpfs_ioman.irx
     COMMAND make -C ${UDPFS_IOP_DIR}/udpfs UDPFS_IOMAN=1
-    COMMAND ${CMAKE_COMMAND} -E rename
+    COMMAND ${CMAKE_COMMAND} -E copy
         ${UDPFS_IOP_DIR}/udpfs/irx/udpfs_ioman.irx
         ${CMAKE_CURRENT_BINARY_DIR}/udpfs_ioman.irx
     WORKING_DIRECTORY
