@@ -97,13 +97,15 @@ To skip all other devices, `mode: usb` must be present in `nhddl.yaml`.
 To skip all other devices, `mode: udpfs` must be present in `nhddl.yaml`.
 
 UDPFS module requires PS2 IP address to work.  
-NHDDL attempts to retrieve PS2 IP address from the following sources:
-- `udpfs_ip` flag in `nhddl.yaml`
+NHDDL attempts to retrieve PS2 IP address from the following sources, in order:
+- `udpfs_ip` flag in `nhddl.yaml` (an address, or `dhcp`)
 - `SYS-CONF/IPCONFIG.DAT` on the memory card (usually created by w/uLaunchELF via `MISC/Configure/Network Settings...`)
+- DHCP, when neither is set
 
-`udpfs_ip` flag takes priority over `IPCONFIG.DAT`.
+With DHCP, the PS2 keeps its leased address until the next IOP reboot and does not renew the lease.
+A DHCP reservation for the PS2's MAC address on your router keeps the address stable.
 
-Make sure to set the IP address in Neutrino config files (as of Neutrino 1.8.0, `config/bsd-udpfs.toml`).  
+Make sure to set the IP address (or `ip=dhcp`) in Neutrino config files (as of Neutrino 1.8.0, `config/bsd-udpfs.toml`).  
 Consult Neutrino documentation for more details.
 
 Recommended UDPFS server implementations:

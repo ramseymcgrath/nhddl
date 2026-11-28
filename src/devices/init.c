@@ -280,9 +280,11 @@ int parseIPConfig() {
 
 // Builds IP address argument for network modules
 char *initMinistackArguments(uint32_t *argLength) {
-  // If udpfs_ip was not set, try to get IP from IPCONFIG.DAT
+  // If udpfs_ip was not set, try to get IP from IPCONFIG.DAT, else lease one
+  // with DHCP. udpfs_ip may also be "dhcp", which is passed through as is.
   if ((LAUNCHER_OPTIONS.udpfsIp[0] == '\0') && (parseIPConfig() <= 0)) {
-    return NULL;
+    uiSplashLogString(LEVEL_INFO_NODELAY, "No PS2 IP address set, using DHCP\n");
+    strlcpy(LAUNCHER_OPTIONS.udpfsIp, "dhcp", sizeof(LAUNCHER_OPTIONS.udpfsIp));
   }
 
   char ipArg[19]; // 15 bytes for IP string + 3 bytes for 'ip='
