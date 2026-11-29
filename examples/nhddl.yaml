@@ -2,3 +2,7 @@
 mode: ata # supported modes: ata, mx4sio, udpfs, usb, ilink, mmce, hdl. If not present or commented out, all devices will be used to search for ISO files
 mode: mmce # multiple modes are supported via multiple mode strings
 #udpfs_ip: 192.168.1.6 # PS2 IP address for UDPFS mode (commented out)
+#udpfs_mask: 255.255.255.0 # with a static udpfs_ip: subnet mask (DHCP gets it from the lease)
+#udpfs_gw: 192.168.1.1 # with a static udpfs_ip: router, needed for a UDPFS server outside the PS2's subnet
+#udpfs_server: 203.0.113.7 # UDPFS server that broadcast cannot reach (another subnet, the internet); a.b.c.d or a.b.c.d:port
+#udpfs_key: 000102030405060708090a0b0c0d0e0f # key for a UDPFS server that requires one (udpfsd -keys); keep it private

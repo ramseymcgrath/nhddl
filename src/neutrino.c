@@ -129,10 +129,20 @@ void launchTitle(Target *target, ArgumentList *arguments) {
   // Pass our DHCP lease on, so Neutrino's ministack loads reuse the address instead of
   // running DHCP again after each IOP reboot. Only a lease is passed: -ip needs the
   // ps2-netplay Neutrino loader, which a DHCP lease implies.
+  // With udpfs_server or udpfs_key set (which also need that loader), a static
+  // address is passed too, with its route, and so are the server and the key:
+  // nhddl.yaml is then the one place they are configured.
   if (target->device->mode == MODE_UDPFS) {
-    char addr[16];
-    if (!udpfsGetDHCPAddress(addr))
-      appendArgument(arguments, newArgument("ip", addr));
+    char spec[UDPFS_LEASE_SPEC_LEN];
+    int hasServer = LAUNCHER_OPTIONS.udpfsServer[0] != '\0';
+    int hasKey = LAUNCHER_OPTIONS.udpfsKey[0] != '\0';
+    int r = udpfsGetAddressSpec(spec);
+    if (r == 0 || (r == 1 && (hasServer || hasKey)))
+      appendArgument(arguments, newArgument("ip", spec));
+    if (hasServer)
+      appendArgument(arguments, newArgument("server", LAUNCHER_OPTIONS.udpfsServer));
+    if (hasKey)
+      appendArgument(arguments, newArgument("key", LAUNCHER_OPTIONS.udpfsKey));
   }
 
   // Assemble argv
@@ -141,7 +151,10 @@ void launchTitle(Target *target, ArgumentList *arguments) {
 
   DPRINTF("Launching %s (%s) with arguments:\n", target->name, target->id);
   for (int i = 0; i < argCount; i++) {
-    DPRINTF("%d: %s\n", i + 1, argv[i]);
+    if (!strncmp(argv[i], "-key=", 5))
+      DPRINTF("%d: -key=<hidden>\n", i + 1);
+    else
+      DPRINTF("%d: %s\n", i + 1, argv[i]);
   }
 
   launchELF(argCount, argv);

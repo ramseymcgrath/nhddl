@@ -67,6 +67,7 @@ typedef struct ModuleListEntry {
 // Initializes ministack arguments
 char *initMinistackArguments(uint32_t *argLength);
 // Initializes PS2HDD arguments
+char *initUDPFSArguments(uint32_t *argLength);
 char *initPS2HDDArguments(uint32_t *argLength);
 // Initializes PS2FS arguments
 char *initPS2FSArguments(uint32_t *argLength);
@@ -95,7 +96,7 @@ static ModuleListEntry moduleList[] = {
     // UDPFS
     INT_MODULE(smap, MODE_UDPFS, NULL),
     INT_MODULE(ministack, MODE_UDPFS, &initMinistackArguments),
-    INT_MODULE(udpfs_ioman, MODE_UDPFS, NULL),
+    INT_MODULE(udpfs_ioman, MODE_UDPFS, &initUDPFSArguments),
     // ATA
     INT_MODULE(ata_bd, MODE_ATA | MODE_HDL, NULL),
     // USBD
@@ -287,11 +288,31 @@ char *initMinistackArguments(uint32_t *argLength) {
     strlcpy(LAUNCHER_OPTIONS.udpfsIp, "dhcp", sizeof(LAUNCHER_OPTIONS.udpfsIp));
   }
 
-  char ipArg[19]; // 15 bytes for IP string + 3 bytes for 'ip='
-  *argLength = 19;
-  char *argStr = calloc(sizeof(char), 19);
-  snprintf(argStr, sizeof(ipArg), "ip=%s", LAUNCHER_OPTIONS.udpfsIp);
+  // NUL-separated arguments: ip=, then mask= and gw= if set. ministack uses
+  // those two with a static address only; DHCP takes them from the lease.
+  char *argStr = calloc(sizeof(char), 64);
+  int len = snprintf(argStr, 19, "ip=%s", LAUNCHER_OPTIONS.udpfsIp) + 1;
   DPRINTF("with argument: %s\n", argStr);
+  if (LAUNCHER_OPTIONS.udpfsMask[0] != '\0')
+    len += snprintf(&argStr[len], 22, "mask=%s", LAUNCHER_OPTIONS.udpfsMask) + 1;
+  if (LAUNCHER_OPTIONS.udpfsGw[0] != '\0')
+    len += snprintf(&argStr[len], 20, "gw=%s", LAUNCHER_OPTIONS.udpfsGw) + 1;
+  *argLength = len;
+  return argStr;
+}
+
+// Builds server and key arguments for udpfs_ioman (none set: no arguments, the
+// server is found by broadcast)
+char *initUDPFSArguments(uint32_t *argLength) {
+  char *argStr = calloc(sizeof(char), 80);
+  int len = 0;
+  if (LAUNCHER_OPTIONS.udpfsServer[0] != '\0') {
+    len += snprintf(&argStr[len], 31, "server=%s", LAUNCHER_OPTIONS.udpfsServer) + 1;
+    uiSplashLogString(LEVEL_INFO_NODELAY, "UDPFS server %s\n", LAUNCHER_OPTIONS.udpfsServer);
+  }
+  if (LAUNCHER_OPTIONS.udpfsKey[0] != '\0')
+    len += snprintf(&argStr[len], 37, "key=%s", LAUNCHER_OPTIONS.udpfsKey) + 1;
+  *argLength = len;
   return argStr;
 }
 

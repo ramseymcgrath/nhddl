@@ -27,8 +27,31 @@ static const char rootFallbackPath[] = "/nhddl/nhddl.yaml";
 #define OPTION_VMODE "video"
 #define OPTION_MODE "mode"
 #define OPTION_UDPFS_IP "udpfs_ip"
+#define OPTION_UDPFS_MASK "udpfs_mask"
+#define OPTION_UDPFS_GW "udpfs_gw"
+#define OPTION_UDPFS_SERVER "udpfs_server"
+#define OPTION_UDPFS_KEY "udpfs_key"
 #define OPTION_IMAGE "dvd"
 #define OPTION_NO_INIT "noinit"
+
+// Stores one of the UDPFS network options (mask, router, server, key).
+// Returns 1 if name is one of them. The key's value is not logged.
+static int setUDPFSOption(const char *name, const char *value) {
+  if (!strcmp(OPTION_UDPFS_MASK, name))
+    strlcpy(LAUNCHER_OPTIONS.udpfsMask, value, sizeof(LAUNCHER_OPTIONS.udpfsMask));
+  else if (!strcmp(OPTION_UDPFS_GW, name))
+    strlcpy(LAUNCHER_OPTIONS.udpfsGw, value, sizeof(LAUNCHER_OPTIONS.udpfsGw));
+  else if (!strcmp(OPTION_UDPFS_SERVER, name))
+    strlcpy(LAUNCHER_OPTIONS.udpfsServer, value, sizeof(LAUNCHER_OPTIONS.udpfsServer));
+  else if (!strcmp(OPTION_UDPFS_KEY, name)) {
+    strlcpy(LAUNCHER_OPTIONS.udpfsKey, value, sizeof(LAUNCHER_OPTIONS.udpfsKey));
+    printf("Using a UDPFS key\n");
+    return 1;
+  } else
+    return 0;
+  printf("Using %s %s\n", name, value);
+  return 1;
+}
 
 #ifndef GIT_VERSION
 #define GIT_VERSION "v-0.0.0-unknown"
@@ -312,6 +335,8 @@ void parseArgv(int argc, char *argv[]) {
     } else if (val && !strcmp(OPTION_UDPFS_IP, arg)) {
       DPRINTF("Using UDPFS IP %s\n", val);
       strlcpy(LAUNCHER_OPTIONS.udpfsIp, val, sizeof(LAUNCHER_OPTIONS.udpfsIp));
+    } else if (val && setUDPFSOption(arg, val)) {
+      // stored
     } else if (val && !strcmp(OPTION_IMAGE, arg)) {
       DPRINTF("Using image %s\n", val);
       LAUNCHER_OPTIONS.image = strdup(val);
@@ -368,6 +393,8 @@ int loadOptions(char *cwdPath) {
       } else if (strcmp(OPTION_UDPFS_IP, arg->arg) == 0) {
         printf("Using UDPFS IP %s\n", arg->value);
         strlcpy(LAUNCHER_OPTIONS.udpfsIp, arg->value, sizeof(LAUNCHER_OPTIONS.udpfsIp));
+      } else {
+        setUDPFSOption(arg->arg, arg->value);
       }
     }
     arg = arg->next;

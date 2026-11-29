@@ -37,6 +37,26 @@ int udpfsGetDHCPAddress(char *addr) {
   return 0;
 }
 
+// Writes ministack's address to spec (UDPFS_LEASE_SPEC_LEN bytes) in the form
+// Neutrino's -ip= takes: "a.b.c.d", then ",mask=a.b.c.d" and ",gw=a.b.c.d" when
+// ministack has a route. Without the route, Neutrino's in-game network stack
+// could not reach a server outside the PS2's subnet.
+// Returns 0 for a DHCP lease, 1 for a static address, or the devctl error.
+int udpfsGetAddressSpec(char *spec) {
+  udpfsNetcfg nc;
+  int r = fileXioDevctl(udpfsMountpoint, UDPFS_DEVCTL_GET_NETCFG, NULL, 0, &nc, sizeof(nc));
+  if (r < 0)
+    return r;
+  int n = snprintf(spec, UDPFS_LEASE_SPEC_LEN, "%u.%u.%u.%u", (unsigned)(nc.ip >> 24), (unsigned)(nc.ip >> 16) & 0xff,
+                   (unsigned)(nc.ip >> 8) & 0xff, (unsigned)nc.ip & 0xff);
+  if (nc.mask != 0 && nc.router != 0)
+    snprintf(&spec[n], UDPFS_LEASE_SPEC_LEN - n, ",mask=%u.%u.%u.%u,gw=%u.%u.%u.%u", (unsigned)(nc.mask >> 24),
+             (unsigned)(nc.mask >> 16) & 0xff, (unsigned)(nc.mask >> 8) & 0xff, (unsigned)nc.mask & 0xff,
+             (unsigned)(nc.router >> 24), (unsigned)(nc.router >> 16) & 0xff, (unsigned)(nc.router >> 8) & 0xff,
+             (unsigned)nc.router & 0xff);
+  return (nc.flags & MS_NETCFG_DHCP) ? 0 : 1;
+}
+
 // Initializes map entries for MMCE devices
 int initUDPFSDevices(int newDeviceIdx) {
   DIR *directory;
