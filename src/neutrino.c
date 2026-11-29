@@ -126,6 +126,14 @@ void launchTitle(Target *target, ArgumentList *arguments) {
   // Use quickboot to reduce load times (except for HDL mode because it requires hdlfs module)
   if (target->device->mode != MODE_HDL)
     appendArgument(arguments, newArgument("qb", ""));
+  // Pass our DHCP lease on, so Neutrino's ministack loads reuse the address instead of
+  // running DHCP again after each IOP reboot. Only a lease is passed: -ip needs the
+  // ps2-netplay Neutrino loader, which a DHCP lease implies.
+  if (target->device->mode == MODE_UDPFS) {
+    char addr[16];
+    if (!udpfsGetDHCPAddress(addr))
+      appendArgument(arguments, newArgument("ip", addr));
+  }
 
   // Assemble argv
   char **argv = malloc(((arguments->total) + 1) * sizeof(char *));

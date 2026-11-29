@@ -104,6 +104,8 @@ NHDDL attempts to retrieve PS2 IP address from the following sources, in order:
 
 With DHCP, the PS2 keeps its leased address until the next IOP reboot and does not renew the lease.
 A DHCP reservation for the PS2's MAC address on your router keeps the address stable.
+NHDDL passes its leased address to Neutrino (`-ip=`), so Neutrino's `ip=dhcp` configs reuse it instead of
+running DHCP again after each IOP reboot. This needs the ps2-netplay Neutrino loader and `udpfs_ioman`.
 
 Make sure to set the IP address (or `ip=dhcp`) in Neutrino config files (as of Neutrino 1.8.0, `config/bsd-udpfs.toml`).  
 Consult Neutrino documentation for more details.

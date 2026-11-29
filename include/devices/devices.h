@@ -45,4 +45,7 @@ int findISO(TargetList *list, struct DeviceMapEntry *device);
 // Implemented in devices_hdl.c
 int findHDLTargets(TargetList *result, struct DeviceMapEntry *device);
 
+// If ministack leased its address with DHCP, writes it to addr (16 bytes) and returns 0
+int udpfsGetDHCPAddress(char *addr);
+
 #endif
