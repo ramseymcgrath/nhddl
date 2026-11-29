@@ -18,15 +18,16 @@ static char udpfsMountpoint[] = "udpfs0:";
 // common/include/ministack_netcfg.h (ps2-netplay fork; answered by udpfs_ioman)
 #define UDPFS_DEVCTL_GET_NETCFG 0x5501
 #define MS_NETCFG_DHCP 0x1
+// dns was added last: an older udpfs_ioman fills only the fields before it.
 typedef struct {
-  uint32_t ip, mask, router, server, lease_s, flags;
+  uint32_t ip, mask, router, server, lease_s, flags, dns;
 } udpfsNetcfg;
 
 // If ministack leased its address with DHCP, writes it to addr (16 bytes) and returns 0.
 // Returns -ENOENT for a static address, or the devctl error (e.g. with a udpfs_ioman
 // that does not support it).
 int udpfsGetDHCPAddress(char *addr) {
-  udpfsNetcfg nc;
+  udpfsNetcfg nc = {0};
   int r = fileXioDevctl(udpfsMountpoint, UDPFS_DEVCTL_GET_NETCFG, NULL, 0, &nc, sizeof(nc));
   if (r < 0)
     return r;
@@ -39,21 +40,25 @@ int udpfsGetDHCPAddress(char *addr) {
 
 // Writes ministack's address to spec (UDPFS_LEASE_SPEC_LEN bytes) in the form
 // Neutrino's -ip= takes: "a.b.c.d", then ",mask=a.b.c.d" and ",gw=a.b.c.d" when
-// ministack has a route. Without the route, Neutrino's in-game network stack
-// could not reach a server outside the PS2's subnet.
+// ministack has a route, and ",dns=a.b.c.d" when it has a DNS server. Without the
+// route, Neutrino's in-game network stack could not reach a server outside the
+// PS2's subnet; without the DNS server, it could not look up a server given by name.
 // Returns 0 for a DHCP lease, 1 for a static address, or the devctl error.
 int udpfsGetAddressSpec(char *spec) {
-  udpfsNetcfg nc;
+  udpfsNetcfg nc = {0};
   int r = fileXioDevctl(udpfsMountpoint, UDPFS_DEVCTL_GET_NETCFG, NULL, 0, &nc, sizeof(nc));
   if (r < 0)
     return r;
   int n = snprintf(spec, UDPFS_LEASE_SPEC_LEN, "%u.%u.%u.%u", (unsigned)(nc.ip >> 24), (unsigned)(nc.ip >> 16) & 0xff,
                    (unsigned)(nc.ip >> 8) & 0xff, (unsigned)nc.ip & 0xff);
   if (nc.mask != 0 && nc.router != 0)
-    snprintf(&spec[n], UDPFS_LEASE_SPEC_LEN - n, ",mask=%u.%u.%u.%u,gw=%u.%u.%u.%u", (unsigned)(nc.mask >> 24),
+    n += snprintf(&spec[n], UDPFS_LEASE_SPEC_LEN - n, ",mask=%u.%u.%u.%u,gw=%u.%u.%u.%u", (unsigned)(nc.mask >> 24),
              (unsigned)(nc.mask >> 16) & 0xff, (unsigned)(nc.mask >> 8) & 0xff, (unsigned)nc.mask & 0xff,
              (unsigned)(nc.router >> 24), (unsigned)(nc.router >> 16) & 0xff, (unsigned)(nc.router >> 8) & 0xff,
              (unsigned)nc.router & 0xff);
+  if (nc.dns != 0)
+    snprintf(&spec[n], UDPFS_LEASE_SPEC_LEN - n, ",dns=%u.%u.%u.%u", (unsigned)(nc.dns >> 24), (unsigned)(nc.dns >> 16) & 0xff,
+             (unsigned)(nc.dns >> 8) & 0xff, (unsigned)nc.dns & 0xff);
   return (nc.flags & MS_NETCFG_DHCP) ? 0 : 1;
 }
 

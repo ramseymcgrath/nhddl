@@ -111,12 +111,16 @@ running DHCP again after each IOP reboot. This needs the ps2-netplay Neutrino lo
 
 By default the PS2 finds the UDPFS server by broadcast, which only works on the same network.
 To use a server on another subnet or across the internet, set in `nhddl.yaml`:
-- `udpfs_server`: the server's address, `a.b.c.d` or `a.b.c.d:port` (the server's data port, 62977 by default)
-- `udpfs_key`: this PS2's key, if the server requires one (`udpfsd -keys`). The key is tied to the
-  network adapter's MAC address in the server's key file. Treat it like a password.
-- with a static `udpfs_ip`, also `udpfs_mask` and `udpfs_gw` (your router). DHCP gets both from the lease.
+- `udpfs_server`: the server's address or host name, optionally with `:port` (the server's data port,
+  62977 by default): `203.0.113.7`, `ps2.example.com` or `ps2.example.com:62977`. A host name is looked
+  up with the DNS server from the DHCP lease (or `udpfs_dns`) every time the PS2 connects, so a server
+  whose address changes only needs its DNS record updated.
+- `udpfs_key`: this PS2's key, if the server requires one (`udpfsd -keys`). The server's key file ties it
+  to the network adapter's MAC address, or to any device (a `*` line). Treat it like a password.
+- with a static `udpfs_ip`, also `udpfs_mask` and `udpfs_gw` (your router), and `udpfs_dns` for a host
+  name in `udpfs_server`. DHCP gets all three from the lease; `udpfs_dns` replaces the lease's DNS server.
 
-NHDDL passes all of this on to Neutrino (`-ip=`, `-server=`, `-key=`), so the Neutrino config files
+NHDDL passes all of this on to Neutrino (`-ip=` with the route and DNS server, `-server=`, `-key=`), so the Neutrino config files
 need no changes. This needs the ps2-netplay Neutrino loader and UDPFS modules, and a v2 server.
 
 Make sure to set the IP address (or `ip=dhcp`) in Neutrino config files (as of Neutrino 1.8.0, `config/bsd-udpfs.toml`).  

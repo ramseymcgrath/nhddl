@@ -29,18 +29,21 @@ static const char rootFallbackPath[] = "/nhddl/nhddl.yaml";
 #define OPTION_UDPFS_IP "udpfs_ip"
 #define OPTION_UDPFS_MASK "udpfs_mask"
 #define OPTION_UDPFS_GW "udpfs_gw"
+#define OPTION_UDPFS_DNS "udpfs_dns"
 #define OPTION_UDPFS_SERVER "udpfs_server"
 #define OPTION_UDPFS_KEY "udpfs_key"
 #define OPTION_IMAGE "dvd"
 #define OPTION_NO_INIT "noinit"
 
-// Stores one of the UDPFS network options (mask, router, server, key).
+// Stores one of the UDPFS network options (mask, router, DNS server, server, key).
 // Returns 1 if name is one of them. The key's value is not logged.
 static int setUDPFSOption(const char *name, const char *value) {
   if (!strcmp(OPTION_UDPFS_MASK, name))
     strlcpy(LAUNCHER_OPTIONS.udpfsMask, value, sizeof(LAUNCHER_OPTIONS.udpfsMask));
   else if (!strcmp(OPTION_UDPFS_GW, name))
     strlcpy(LAUNCHER_OPTIONS.udpfsGw, value, sizeof(LAUNCHER_OPTIONS.udpfsGw));
+  else if (!strcmp(OPTION_UDPFS_DNS, name))
+    strlcpy(LAUNCHER_OPTIONS.udpfsDns, value, sizeof(LAUNCHER_OPTIONS.udpfsDns));
   else if (!strcmp(OPTION_UDPFS_SERVER, name))
     strlcpy(LAUNCHER_OPTIONS.udpfsServer, value, sizeof(LAUNCHER_OPTIONS.udpfsServer));
   else if (!strcmp(OPTION_UDPFS_KEY, name)) {

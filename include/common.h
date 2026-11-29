@@ -34,7 +34,8 @@ typedef struct {
   char udpfsIp[16];
   char udpfsMask[16];   // With a static udpfsIp: subnet mask
   char udpfsGw[16];     // With a static udpfsIp: router
-  char udpfsServer[24]; // UDPFS server address ("a.b.c.d" or "a.b.c.d:port"); empty: found by broadcast
+  char udpfsDns[16];    // DNS server for a udpfsServer given by name; DHCP gets it from the lease
+  char udpfsServer[72]; // UDPFS server address or host name, then ":port" if set; empty: found by broadcast
   char udpfsKey[33];    // UDPFS key (32 hex digits) for a server that requires one. Never logged.
   char *image; // Used along with the mode argument to turn NHDDL into a simple Neutrino forwarder
   int noInit;

@@ -48,9 +48,9 @@ int findHDLTargets(TargetList *result, struct DeviceMapEntry *device);
 // If ministack leased its address with DHCP, writes it to addr (16 bytes) and returns 0
 int udpfsGetDHCPAddress(char *addr);
 
-// "255.255.255.255,mask=255.255.255.255,gw=255.255.255.255" and the terminator
-#define UDPFS_LEASE_SPEC_LEN 56
-// Writes ministack's address, and its route if it has one, to spec
+// "255.255.255.255,mask=255.255.255.255,gw=255.255.255.255,dns=255.255.255.255" and the terminator
+#define UDPFS_LEASE_SPEC_LEN 76
+// Writes ministack's address, its route and its DNS server if it has them, to spec
 // (UDPFS_LEASE_SPEC_LEN bytes) in the form Neutrino's -ip= takes.
 // Returns 0 for a DHCP lease, 1 for a static address, negative on error.
 int udpfsGetAddressSpec(char *spec);

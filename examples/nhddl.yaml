@@ -4,5 +4,6 @@ mode: mmce # multiple modes are supported via multiple mode strings
 #udpfs_ip: 192.168.1.6 # PS2 IP address for UDPFS mode (commented out)
 #udpfs_mask: 255.255.255.0 # with a static udpfs_ip: subnet mask (DHCP gets it from the lease)
 #udpfs_gw: 192.168.1.1 # with a static udpfs_ip: router, needed for a UDPFS server outside the PS2's subnet
-#udpfs_server: 203.0.113.7 # UDPFS server that broadcast cannot reach (another subnet, the internet); a.b.c.d or a.b.c.d:port
+#udpfs_dns: 192.168.1.1 # DNS server for a udpfs_server host name (DHCP gets it from the lease)
+#udpfs_server: ps2.example.com # UDPFS server that broadcast cannot reach (another subnet, the internet); a.b.c.d or a host name, then :port if not 62977
 #udpfs_key: 000102030405060708090a0b0c0d0e0f # key for a UDPFS server that requires one (udpfsd -keys); keep it private

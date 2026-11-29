@@ -288,15 +288,18 @@ char *initMinistackArguments(uint32_t *argLength) {
     strlcpy(LAUNCHER_OPTIONS.udpfsIp, "dhcp", sizeof(LAUNCHER_OPTIONS.udpfsIp));
   }
 
-  // NUL-separated arguments: ip=, then mask= and gw= if set. ministack uses
-  // those two with a static address only; DHCP takes them from the lease.
-  char *argStr = calloc(sizeof(char), 64);
+  // NUL-separated arguments: ip=, then mask=, gw= and dns= if set. ministack
+  // uses mask= and gw= with a static address only; DHCP takes them from the
+  // lease. dns= replaces the lease's DNS server.
+  char *argStr = calloc(sizeof(char), 96);
   int len = snprintf(argStr, 19, "ip=%s", LAUNCHER_OPTIONS.udpfsIp) + 1;
   DPRINTF("with argument: %s\n", argStr);
   if (LAUNCHER_OPTIONS.udpfsMask[0] != '\0')
     len += snprintf(&argStr[len], 22, "mask=%s", LAUNCHER_OPTIONS.udpfsMask) + 1;
   if (LAUNCHER_OPTIONS.udpfsGw[0] != '\0')
     len += snprintf(&argStr[len], 20, "gw=%s", LAUNCHER_OPTIONS.udpfsGw) + 1;
+  if (LAUNCHER_OPTIONS.udpfsDns[0] != '\0')
+    len += snprintf(&argStr[len], 21, "dns=%s", LAUNCHER_OPTIONS.udpfsDns) + 1;
   *argLength = len;
   return argStr;
 }
@@ -304,10 +307,10 @@ char *initMinistackArguments(uint32_t *argLength) {
 // Builds server and key arguments for udpfs_ioman (none set: no arguments, the
 // server is found by broadcast)
 char *initUDPFSArguments(uint32_t *argLength) {
-  char *argStr = calloc(sizeof(char), 80);
+  char *argStr = calloc(sizeof(char), 128);
   int len = 0;
   if (LAUNCHER_OPTIONS.udpfsServer[0] != '\0') {
-    len += snprintf(&argStr[len], 31, "server=%s", LAUNCHER_OPTIONS.udpfsServer) + 1;
+    len += snprintf(&argStr[len], 7 + sizeof(LAUNCHER_OPTIONS.udpfsServer), "server=%s", LAUNCHER_OPTIONS.udpfsServer) + 1;
     uiSplashLogString(LEVEL_INFO_NODELAY, "UDPFS server %s\n", LAUNCHER_OPTIONS.udpfsServer);
   }
   if (LAUNCHER_OPTIONS.udpfsKey[0] != '\0')
